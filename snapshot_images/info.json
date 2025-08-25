@@ -1,0 +1,9 @@
+{
+  "mode": "Demo Mode",
+  "output_dir": "snapshot_images",
+  "interval": 5,
+  "capture_count": 19,
+  "last_capture": "2025-08-21 17:33:37",
+  "running": false,
+  "demo": true
+}

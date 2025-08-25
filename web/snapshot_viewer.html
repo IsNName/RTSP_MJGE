@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RTSP Snapshot Viewer - ดูภาพจากกล้อง</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(45deg, #2196F3, #21CBF3);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            padding: 40px;
+        }
+        
+        .viewer-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .current-image {
+            max-width: 100%;
+            max-height: 500px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin: 20px 0;
+            display: none;
+        }
+        
+        .image-placeholder {
+            background: #e9ecef;
+            border: 3px dashed #adb5bd;
+            border-radius: 10px;
+            padding: 60px;
+            color: #6c757d;
+            font-size: 1.2em;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            background: linear-gradient(45deg, #FF6B6B, #FF8E53);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+        
+        .btn-refresh {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+        }
+        
+        .btn-auto {
+            background: linear-gradient(45deg, #FF9800, #FF5722);
+        }
+        
+        .btn-download {
+            background: linear-gradient(45deg, #9C27B0, #673AB7);
+        }
+        
+        .status-bar {
+            background: #343a40;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            margin: 20px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #dc3545;
+            animation: pulse 2s infinite;
+        }
+        
+        .status-indicator.online {
+            background: #28a745;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .image-info {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            text-align: left;
+        }
+        
+        .image-info h3 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .info-item {
+            background: white;
+            padding: 10px;
+            border-radius: 5px;
+            border-left: 4px solid #ffc107;
+        }
+        
+        .gallery {
+            margin-top: 30px;
+        }
+        
+        .gallery h3 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+        
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .gallery-item {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+        
+        .gallery-item:hover {
+            transform: translateY(-5px);
+        }
+        
+        .gallery-image {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            cursor: pointer;
+        }
+        
+        .gallery-caption {
+            padding: 10px;
+            font-size: 0.9em;
+            color: #666;
+            text-align: center;
+        }
+        
+        .auto-refresh {
+            background: rgba(255, 193, 7, 0.1);
+            border: 2px solid #ffc107;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            text-align: center;
+        }
+        
+        .auto-refresh.active {
+            background: rgba(40, 167, 69, 0.1);
+            border-color: #28a745;
+            color: #155724;
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 { font-size: 2em; }
+            .main-content { padding: 20px; }
+            .viewer-section { padding: 20px; }
+            .status-bar { flex-direction: column; align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📷 RTSP Snapshot Viewer</h1>
+            <p>ดูภาพล่าสุดจากกล้อง RTSP</p>
+        </div>
+        
+        <div class="main-content">
+            <div class="viewer-section">
+                <h2>📸 ภาพปัจจุบัน</h2>
+                
+                <div class="auto-refresh" id="autoRefreshStatus">
+                    🔄 Auto Refresh: ปิดอยู่
+                </div>
+                
+                <div class="image-placeholder" id="imagePlaceholder">
+                    📷 ไม่พบภาพ<br>
+                    กด "รีเฟรช" เพื่อโหลดภาพใหม่
+                </div>
+                
+                <img id="currentImage" class="current-image" alt="Current Camera Image">
+                
+                <div class="controls">
+                    <button class="btn btn-refresh" onclick="refreshImage()">
+                        🔄 รีเฟรช
+                    </button>
+                    <button class="btn btn-auto" onclick="toggleAutoRefresh()" id="autoBtn">
+                        ▶️ เปิด Auto
+                    </button>
+                    <button class="btn btn-download" onclick="downloadImage()">
+                        💾 ดาวน์โหลด
+                    </button>
+                </div>
+                
+                <div class="status-bar">
+                    <div class="status-item">
+                        <div class="status-indicator" id="statusIndicator"></div>
+                        <span id="statusText">กำลังตรวจสอบ...</span>
+                    </div>
+                    <div class="status-item">
+                        <span>อัพเดทล่าสุด: <span id="lastUpdate">-</span></span>
+                    </div>
+                    <div class="status-item">
+                        <span>รีเฟรชอัตโนมัติ: <span id="refreshInterval">-</span></span>
+                    </div>
+                </div>
+                
+                <div class="image-info" id="imageInfo" style="display: none;">
+                    <h3>ℹ️ ข้อมูลภาพ</h3>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <strong>ขนาดไฟล์:</strong> <span id="fileSize">-</span>
+                        </div>
+                        <div class="info-item">
+                            <strong>เวลาที่ถ่าย:</strong> <span id="captureTime">-</span>
+                        </div>
+                        <div class="info-item">
+                            <strong>ภาพทั้งหมด:</strong> <span id="totalImages">-</span>
+                        </div>
+                        <div class="info-item">
+                            <strong>สถานะ:</strong> <span id="systemStatus">-</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="gallery" id="gallerySection">
+                <h3>🖼️ ภาพที่ถ่ายไว้ทั้งหมด</h3>
+                <div class="gallery-grid" id="galleryGrid">
+                    <!-- Images will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ตัวแปรสำหรับ auto refresh
+        let autoRefreshInterval = null;
+        let isAutoRefresh = false;
+        let refreshSeconds = 10;
+        
+        // โหลดภาพเมื่อเริ่มต้น
+        window.onload = function() {
+            refreshImage();
+            loadImageGallery();
+        };
+        
+        // ฟังก์ชันรีเฟรชภาพ
+        function refreshImage() {
+            const currentImage = document.getElementById('currentImage');
+            const placeholder = document.getElementById('imagePlaceholder');
+            const statusIndicator = document.getElementById('statusIndicator');
+            const statusText = document.getElementById('statusText');
+            
+            // แสดงสถานะกำลังโหลด
+            statusText.textContent = 'กำลังโหลดภาพ...';
+            statusIndicator.className = 'status-indicator';
+            
+            // โหลดภาพใหม่ด้วย timestamp เพื่อป้องกัน cache
+            const timestamp = new Date().getTime();
+            const imageUrl = `snapshot_images/current.jpg?t=${timestamp}`;
+            
+            // สร้าง Image object เพื่อตรวจสอบว่าโหลดได้หรือไม่
+            const img = new Image();
+            
+            img.onload = function() {
+                // ภาพโหลดสำเร็จ
+                currentImage.src = imageUrl;
+                currentImage.style.display = 'block';
+                placeholder.style.display = 'none';
+                
+                // อัพเดทสถานะ
+                statusIndicator.className = 'status-indicator online';
+                statusText.textContent = 'เชื่อมต่อแล้ว';
+                
+                // อัพเดทเวลา
+                document.getElementById('lastUpdate').textContent = new Date().toLocaleString('th-TH');
+                
+                // โหลดข้อมูลภาพ
+                loadImageInfo();
+            };
+            
+            img.onerror = function() {
+                // ภาพโหลดไม่สำเร็จ
+                currentImage.style.display = 'none';
+                placeholder.style.display = 'block';
+                placeholder.innerHTML = '❌ ไม่พบภาพ<br>ตรวจสอบว่ามีการเปิดโปรแกรม rtsp_snapshotter.py';
+                
+                // อัพเดทสถานะ
+                statusIndicator.className = 'status-indicator';
+                statusText.textContent = 'ไม่พบภาพ';
+            };
+            
+            // เริ่มโหลดภาพ
+            img.src = imageUrl;
+        }
+        
+        // ฟังก์ชันเปิด/ปิด auto refresh
+        function toggleAutoRefresh() {
+            const autoBtn = document.getElementById('autoBtn');
+            const autoStatus = document.getElementById('autoRefreshStatus');
+            const refreshIntervalSpan = document.getElementById('refreshInterval');
+            
+            if (isAutoRefresh) {
+                // ปิด auto refresh
+                clearInterval(autoRefreshInterval);
+                isAutoRefresh = false;
+                autoBtn.textContent = '▶️ เปิด Auto';
+                autoBtn.className = 'btn btn-auto';
+                autoStatus.textContent = '🔄 Auto Refresh: ปิดอยู่';
+                autoStatus.className = 'auto-refresh';
+                refreshIntervalSpan.textContent = '-';
+            } else {
+                // เปิด auto refresh
+                autoRefreshInterval = setInterval(refreshImage, refreshSeconds * 1000);
+                isAutoRefresh = true;
+                autoBtn.textContent = '⏸️ ปิด Auto';
+                autoBtn.className = 'btn btn-auto';
+                autoStatus.textContent = `🔄 Auto Refresh: เปิดอยู่ (${refreshSeconds} วินาที)`;
+                autoStatus.className = 'auto-refresh active';
+                refreshIntervalSpan.textContent = `ทุก ${refreshSeconds} วินาที`;
+            }
+        }
+        
+        // ฟังก์ชันดาวน์โหลดภาพ
+        function downloadImage() {
+            const currentImage = document.getElementById('currentImage');
+            if (currentImage.src && currentImage.style.display === 'block') {
+                const link = document.createElement('a');
+                link.href = currentImage.src;
+                link.download = `camera_${new Date().toISOString().replace(/[:.]/g, '-')}.jpg`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            } else {
+                alert('ไม่มีภาพให้ดาวน์โหลด');
+            }
+        }
+        
+        // ฟังก์ชันโหลดข้อมูลภาพ
+        function loadImageInfo() {
+            fetch('snapshot_images/info.json')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('imageInfo').style.display = 'block';
+                    document.getElementById('captureTime').textContent = data.last_capture || '-';
+                    document.getElementById('totalImages').textContent = data.capture_count || '0';
+                    document.getElementById('systemStatus').textContent = data.running ? '🟢 ทำงานอยู่' : '🔴 หยุดทำงาน';
+                })
+                .catch(error => {
+                    console.log('ไม่พบไฟล์ข้อมูล info.json');
+                });
+        }
+        
+        // ฟังก์ชันโหลดแกลเลอรี่ภาพ
+        function loadImageGallery() {
+            // สำหรับใช้งานจริง ควรมี API ที่ส่งรายชื่อไฟล์มาจาก server
+            // ตอนนี้จะแสดงตัวอย่างเท่านั้น
+            
+            const galleryGrid = document.getElementById('galleryGrid');
+            
+            // เคลียร์แกลเลอรี่เดิม
+            galleryGrid.innerHTML = '';
+            
+            // สร้างรายการภาพตัวอย่าง (ในการใช้งานจริงควรดึงจาก server)
+            const exampleImages = [
+                'ไม่มีภาพในแกลเลอรี่ยังครับ',
+                'หลังจากที่โปรแกรม rtsp_snapshotter.py ทำงานแล้ว',
+                'ภาพที่ถ่ายจะแสดงที่นี่'
+            ];
+            
+            exampleImages.forEach((text, index) => {
+                const item = document.createElement('div');
+                item.className = 'gallery-item';
+                item.innerHTML = `
+                    <div style="height: 150px; background: #f8f9fa; display: flex; align-items: center; justify-content: center; color: #666; text-align: center; padding: 20px; font-size: 14px;">
+                        ${text}
+                    </div>
+                    <div class="gallery-caption">
+                        คำแนะนำ ${index + 1}
+                    </div>
+                `;
+                galleryGrid.appendChild(item);
+            });
+        }
+        
+        // ฟังก์ชันสำหรับคลิกดูภาพใหญ่ในแกลเลอรี่
+        function viewLargeImage(imageSrc) {
+            const modal = document.createElement('div');
+            modal.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0,0,0,0.9);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 1000;
+                cursor: pointer;
+            `;
+            
+            const img = document.createElement('img');
+            img.src = imageSrc;
+            img.style.cssText = `
+                max-width: 90%;
+                max-height: 90%;
+                border-radius: 10px;
+                box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            `;
+            
+            modal.appendChild(img);
+            document.body.appendChild(modal);
+            
+            modal.onclick = function() {
+                document.body.removeChild(modal);
+            };
+        }
+        
+        // Auto refresh ทุก 30 วินาทีสำหรับแกลเลอรี่
+        setInterval(loadImageGallery, 30000);
+    </script>
+</body>
+</html>

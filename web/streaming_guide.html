@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎯 วิธีการใช้งาน Streaming Methods</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            background: rgba(255,255,255,0.95);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .header h1 {
+            margin: 0;
+            color: #2c3e50;
+            font-size: 2.5em;
+        }
+        .methods-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        .method-card {
+            background: rgba(255,255,255,0.95);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .method-card:hover {
+            transform: translateY(-5px);
+        }
+        .method-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+        }
+        .method-title {
+            font-size: 1.8em;
+            margin-bottom: 15px;
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .method-icon {
+            font-size: 2em;
+        }
+        .demo-area {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border: 2px dashed #dee2e6;
+            min-height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+        .demo-content {
+            width: 100%;
+            height: 180px;
+            background: #000;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2em;
+            margin-bottom: 10px;
+        }
+        .demo-content img, .demo-content video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+        .controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+        .btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #0056b3;
+        }
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        .btn-success:hover {
+            background: #1e7e34;
+        }
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+        .btn-danger:hover {
+            background: #c82333;
+        }
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        .btn-secondary:hover {
+            background: #545b62;
+        }
+        .description {
+            background: #e9ecef;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        .pros-cons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .pros, .cons {
+            padding: 15px;
+            border-radius: 8px;
+        }
+        .pros {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+        }
+        .cons {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+        }
+        .usage-example {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-left: 4px solid #007bff;
+        }
+        .code {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            margin: 10px 0;
+            overflow-x: auto;
+            font-size: 0.9em;
+        }
+        .status {
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.9em;
+            margin: 5px 0;
+            font-weight: 500;
+        }
+        .status.connected {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status.disconnected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .status.loading {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        .comparison-table {
+            background: rgba(255,255,255,0.95);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #dee2e6;
+        }
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #495057;
+        }
+        .highlight {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #ffc107;
+            margin: 20px 0;
+        }
+        .setup-panel {
+            background: rgba(255,255,255,0.95);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #495057;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+        }
+        .form-group input:focus {
+            border-color: #007bff;
+            outline: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 วิธีการใช้งาน Streaming Methods</h1>
+            <p>เรียนรู้การใช้งาน MJPEG, HLS, Snapshot และ WebRTC</p>
+        </div>
+
+        <!-- Setup Panel -->
+        <div class="setup-panel">
+            <h2>🔧 ขั้นตอนการเริ่มต้น</h2>
+            <div class="highlight">
+                <strong>📋 ก่อนเริ่มใช้งาน:</strong> ต้องเพิ่ม RTSP Stream ก่อน
+            </div>
+            
+            <div class="form-group">
+                <label>1. ไปที่หน้า RTSP Connection:</label>
+                <div class="controls">
+                    <a href="http://localhost:5000" class="btn btn-primary" target="_blank">
+                        🔗 เปิดหน้า RTSP Connection
+                    </a>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>2. เพิ่ม RTSP Stream:</label>
+                <div class="code">
+ชื่อ Stream: Camera1
+RTSP URL: rtsp://admin:88888888@192.168.1.115:10554/tcp/av0_0
+Username: admin (ถ้ามี)
+Password: 888888 (ถ้ามี)
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>3. หลังจากเชื่อมต่อแล้ว ใช้งานวิธีต่างๆ ด้านล่าง:</label>
+            </div>
+        </div>
+
+        <!-- Methods Grid -->
+        <div class="methods-grid">
+            <!-- MJPEG Method -->
+            <div class="method-card">
+                <div class="method-title">
+                    <span class="method-icon">📸</span>
+                    MJPEG Stream
+                </div>
+                
+                <div class="description">
+                    <strong>คืออะไร:</strong> แสดงภาพต่อเนื่องแบบ JPEG อัดแน่น ใช้สำหรับดูภาพสดแบบเรียลไทม์
+                </div>
+                
+                <div class="demo-area">
+                    <div class="demo-content" id="mjpeg-demo">
+                        <div>ใส่ชื่อ Stream แล้วคลิกเริ่ม</div>
+                    </div>
+                    <div class="form-group" style="width: 100%; margin-bottom: 10px;">
+                        <input type="text" id="mjpeg-stream-name" placeholder="ชื่อ Stream (เช่น Camera1)" style="margin: 0;">
+                    </div>
+                    <div class="controls">
+                        <button class="btn btn-success" onclick="startMJPEG()">▶️ เริ่ม MJPEG</button>
+                        <button class="btn btn-danger" onclick="stopMJPEG()">⏹️ หยุด</button>
+                        <button class="btn btn-secondary" onclick="refreshMJPEG()">🔄 รีเฟรช</button>
+                    </div>
+                    <div class="status disconnected" id="mjpeg-status">ยังไม่เริ่ม</div>
+                </div>
+                
+                <div class="usage-example">
+                    <strong>💡 วิธีใช้:</strong>
+                    <ol>
+                        <li>ใส่ชื่อ Stream ที่เพิ่มไว้แล้ว</li>
+                        <li>คลิก "เริ่ม MJPEG"</li>
+                        <li>ดูภาพสดแบบเรียลไทม์</li>
+                    </ol>
+                </div>
+                
+                <div class="pros-cons">
+                    <div class="pros">
+                        <strong>✅ ข้อดี:</strong>
+                        <ul>
+                            <li>ดีเลย์ต่ำ (< 1 วินาที)</li>
+                            <li>ใช้งานง่าย</li>
+                            <li>รองรับเบราว์เซอร์ทุกตัว</li>
+                        </ul>
+                    </div>
+                    <div class="cons">
+                        <strong>❌ ข้อเสีย:</strong>
+                        <ul>
+                            <li>ไม่มีเสียง</li>
+                            <li>ใช้แบนด์วิธมาก</li>
+                            <li>ไม่มี adaptive quality</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="code">
+URL ที่ใช้: http://localhost:5000/mjpeg/ชื่อ_Stream</div>
+            </div>
+
+            <!-- Snapshot Method -->
+            <div class="method-card">
+                <div class="method-title">
+                    <span class="method-icon">📷</span>
+                    Snapshot
+                </div>
+                
+                <div class="description">
+                    <strong>คืออะไร:</strong> ถ่ายภาพนิ่งจาก RTSP stream ใช้สำหรับ monitoring หรือบันทึกภาพ
+                </div>
+                
+                <div class="demo-area">
+                    <div class="demo-content" id="snapshot-demo">
+                        <div>ใส่ชื่อ Stream แล้วคลิกถ่ายภาพ</div>
+                    </div>
+                    <div class="form-group" style="width: 100%; margin-bottom: 10px;">
+                        <input type="text" id="snapshot-stream-name" placeholder="ชื่อ Stream (เช่น Camera1)" style="margin: 0;">
+                    </div>
+                    <div class="controls">
+                        <button class="btn btn-primary" onclick="takeSnapshot()">📸 ถ่ายภาพ</button>
+                        <button class="btn btn-success" onclick="startAutoSnapshot()">🔄 ถ่ายอัตโนมัติ</button>
+                        <button class="btn btn-danger" onclick="stopAutoSnapshot()">⏹️ หยุดอัตโนมัติ</button>
+                    </div>
+                    <div class="status disconnected" id="snapshot-status">ยังไม่ถ่ายภาพ</div>
+                </div>
+                
+                <div class="usage-example">
+                    <strong>💡 วิธีใช้:</strong>
+                    <ol>
+                        <li>ใส่ชื่อ Stream ที่ต้องการ</li>
+                        <li>คลิก "ถ่ายภาพ" เพื่อถ่ายครั้งเดียว</li>
+                        <li>หรือคลิก "ถ่ายอัตโนมัติ" เพื่อถ่ายทุก 3 วินาที</li>
+                    </ol>
+                </div>
+                
+                <div class="pros-cons">
+                    <div class="pros">
+                        <strong>✅ ข้อดี:</strong>
+                        <ul>
+                            <li>ใช้แบนด์วิธน้อยมาก</li>
+                            <li>ใช้งานง่ายมาก</li>
+                            <li>เหมาะกับ Dashboard</li>
+                        </ul>
+                    </div>
+                    <div class="cons">
+                        <strong>❌ ข้อเสีย:</strong>
+                        <ul>
+                            <li>ไม่ใช่วิดีโอจริง</li>
+                            <li>ไม่มีเสียง</li>
+                            <li>ไม่เรียลไทม์</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="code">
+URL ที่ใช้: http://localhost:5000/snapshot/ชื่อ_Stream</div>
+            </div>
+
+            <!-- HLS Method -->
+            <div class="method-card">
+                <div class="method-title">
+                    <span class="method-icon">📺</span>
+                    HLS Stream
+                </div>
+                
+                <div class="description">
+                    <strong>คืออะไร:</strong> HTTP Live Streaming - แบ่งวิดีโอเป็นส่วนย่อย เหมาะสำหรับดูผ่านเว็บ
+                </div>
+                
+                <div class="demo-area">
+                    <div class="demo-content">
+                        <video id="hls-video" controls style="width: 100%; height: 100%; object-fit: cover; border-radius: 8px;">
+                            <source src="" type="application/x-mpegURL">
+                            เบราว์เซอร์ไม่รองรับ HLS
+                        </video>
+                    </div>
+                    <div class="form-group" style="width: 100%; margin-bottom: 10px;">
+                        <input type="text" id="hls-stream-name" placeholder="ชื่อ Stream (เช่น Camera1)" style="margin: 0;">
+                    </div>
+                    <div class="controls">
+                        <button class="btn btn-success" onclick="startHLS()">▶️ เริ่ม HLS</button>
+                        <button class="btn btn-danger" onclick="stopHLS()">⏹️ หยุด</button>
+                    </div>
+                    <div class="status disconnected" id="hls-status">ยังไม่เริ่ม</div>
+                </div>
+                
+                <div class="usage-example">
+                    <strong>💡 หมายเหตุ:</strong>
+                    <div class="highlight">
+                        <strong>⚠️ HLS ต้องการการสร้าง segments</strong><br>
+                        ในเวอร์ชันนี้ยังไม่รองรับ HLS จาก RTSP โดยตรง<br>
+                        ต้องใช้ FFmpeg เพื่อแปลง RTSP เป็น HLS
+                    </div>
+                </div>
+                
+                <div class="pros-cons">
+                    <div class="pros">
+                        <strong>✅ ข้อดี:</strong>
+                        <ul>
+                            <li>มีเสียง</li>
+                            <li>Adaptive bitrate</li>
+                            <li>รองรับ mobile ดี</li>
+                        </ul>
+                    </div>
+                    <div class="cons">
+                        <strong>❌ ข้อเสีย:</strong>
+                        <ul>
+                            <li>ดีเลย์สูง (5-30 วินาที)</li>
+                            <li>ต้องสร้าง segments</li>
+                            <li>ซับซ้อนกว่า MJPEG</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="code">
+# สำหรับ HLS ต้องใช้ FFmpeg:
+ffmpeg -i rtsp://camera-url -c:v h264 -c:a aac -f hls output.m3u8</div>
+            </div>
+
+            <!-- WebRTC Method -->
+            <div class="method-card">
+                <div class="method-title">
+                    <span class="method-icon">🚀</span>
+                    WebRTC
+                </div>
+                
+                <div class="description">
+                    <strong>คืออะไร:</strong> Real-time communication ผ่าน P2P connection ดีเลย์ต่ำมาก
+                </div>
+                
+                <div class="demo-area">
+                    <div class="demo-content">
+                        <video id="webrtc-video" autoplay playsinline muted style="width: 100%; height: 100%; object-fit: cover; border-radius: 8px;">
+                            เบราว์เซอร์ไม่รองรับ WebRTC
+                        </video>
+                    </div>
+                    <div class="controls">
+                        <button class="btn btn-primary" onclick="openWebRTC()">🔗 เปิด WebRTC Server</button>
+                        <button class="btn btn-success" onclick="testLocalCamera()">📹 ทดสอบกล้องเครื่อง</button>
+                        <button class="btn btn-danger" onclick="stopWebRTC()">⏹️ หยุด</button>
+                    </div>
+                    <div class="status disconnected" id="webrtc-status">ยังไม่เริ่ม</div>
+                </div>
+                
+                <div class="usage-example">
+                    <strong>💡 วิธีใช้:</strong>
+                    <ol>
+                        <li>คลิก "เปิด WebRTC Server" (จะเปิดหน้าต่างใหม่)</li>
+                        <li>หรือคลิก "ทดสอบกล้องเครื่อง" เพื่อทดสอบ</li>
+                        <li>สำหรับ RTSP ต้องใช้ signaling server</li>
+                    </ol>
+                </div>
+                
+                <div class="pros-cons">
+                    <div class="pros">
+                        <strong>✅ ข้อดี:</strong>
+                        <ul>
+                            <li>ดีเลย์ต่ำมาก (< 100ms)</li>
+                            <li>มีเสียง</li>
+                            <li>P2P connection</li>
+                        </ul>
+                    </div>
+                    <div class="cons">
+                        <strong>❌ ข้อเสีย:</strong>
+                        <ul>
+                            <li>ตั้งค่ายาก</li>
+                            <li>ต้องใช้ Signaling Server</li>
+                            <li>ซับซ้อนมาก</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="code">
+WebRTC Server: http://localhost:3000
+(ต้องเริ่ม webrtc_server.py แยกต่างหาก)</div>
+            </div>
+        </div>
+
+        <!-- Comparison Table -->
+        <div class="comparison-table">
+            <h2>📊 ตารางเปรียบเทียบ</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>วิธี</th>
+                        <th>ดีเลย์</th>
+                        <th>เสียง</th>
+                        <th>ใช้ง่าย</th>
+                        <th>แบนด์วิธ</th>
+                        <th>เหมาะกับ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>📸 MJPEG</strong></td>
+                        <td>ต่ำ (< 1s)</td>
+                        <td>❌</td>
+                        <td>⭐⭐⭐</td>
+                        <td>สูง</td>
+                        <td>การเฝ้าระวัง, ภาพสด</td>
+                    </tr>
+                    <tr>
+                        <td><strong>📺 HLS</strong></td>
+                        <td>สูง (5-30s)</td>
+                        <td>✅</td>
+                        <td>⭐⭐</td>
+                        <td>ปานกลาง</td>
+                        <td>ดูผ่านเว็บ, Broadcasting</td>
+                    </tr>
+                    <tr>
+                        <td><strong>📷 Snapshot</strong></td>
+                        <td>ไม่เกี่ยว</td>
+                        <td>❌</td>
+                        <td>⭐⭐⭐</td>
+                        <td>ต่ำมาก</td>
+                        <td>Dashboard, Monitoring</td>
+                    </tr>
+                    <tr>
+                        <td><strong>🚀 WebRTC</strong></td>
+                        <td>ต่ำมาก (< 100ms)</td>
+                        <td>✅</td>
+                        <td>⭐</td>
+                        <td>ปานกลาง</td>
+                        <td>Real-time, Video call</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        let mjpegImg = null;
+        let snapshotInterval = null;
+        let webrtcStream = null;
+
+        // MJPEG Functions
+        function startMJPEG() {
+            const streamName = document.getElementById('mjpeg-stream-name').value.trim();
+            if (!streamName) {
+                alert('กรุณาใส่ชื่อ Stream');
+                return;
+            }
+
+            const container = document.getElementById('mjpeg-demo');
+            const status = document.getElementById('mjpeg-status');
+            
+            mjpegImg = document.createElement('img');
+            mjpegImg.style.width = '100%';
+            mjpegImg.style.height = '100%';
+            mjpegImg.style.objectFit = 'cover';
+            mjpegImg.style.borderRadius = '8px';
+            
+            mjpegImg.src = `http://localhost:5000/mjpeg/${streamName}`;
+            
+            mjpegImg.onload = function() {
+                status.className = 'status connected';
+                status.textContent = `เชื่อมต่อ ${streamName} แล้ว`;
+            };
+            
+            mjpegImg.onerror = function() {
+                status.className = 'status disconnected';
+                status.textContent = `ไม่สามารถเชื่อมต่อ ${streamName} ได้`;
+            };
+            
+            container.innerHTML = '';
+            container.appendChild(mjpegImg);
+            
+            status.className = 'status loading';
+            status.textContent = 'กำลังเชื่อมต่อ...';
+        }
+
+        function stopMJPEG() {
+            const container = document.getElementById('mjpeg-demo');
+            const status = document.getElementById('mjpeg-status');
+            
+            container.innerHTML = '<div>ใส่ชื่อ Stream แล้วคลิกเริ่ม</div>';
+            status.className = 'status disconnected';
+            status.textContent = 'หยุดแล้ว';
+        }
+
+        function refreshMJPEG() {
+            if (mjpegImg) {
+                mjpegImg.src = mjpegImg.src + '?t=' + Date.now();
+            }
+        }
+
+        // Snapshot Functions
+        function takeSnapshot() {
+            const streamName = document.getElementById('snapshot-stream-name').value.trim();
+            if (!streamName) {
+                alert('กรุณาใส่ชื่อ Stream');
+                return;
+            }
+
+            const container = document.getElementById('snapshot-demo');
+            const status = document.getElementById('snapshot-status');
+            
+            const img = document.createElement('img');
+            img.style.width = '100%';
+            img.style.height = '100%';
+            img.style.objectFit = 'cover';
+            img.style.borderRadius = '8px';
+            img.src = `http://localhost:5000/snapshot/${streamName}?t=${Date.now()}`;
+            
+            img.onload = function() {
+                status.className = 'status connected';
+                status.textContent = `ถ่ายภาพ ${streamName} เรียบร้อย`;
+            };
+            
+            img.onerror = function() {
+                status.className = 'status disconnected';
+                status.textContent = `ไม่สามารถถ่ายภาพ ${streamName} ได้`;
+            };
+            
+            container.innerHTML = '';
+            container.appendChild(img);
+            
+            status.className = 'status loading';
+            status.textContent = 'กำลังถ่ายภาพ...';
+        }
+
+        function startAutoSnapshot() {
+            const streamName = document.getElementById('snapshot-stream-name').value.trim();
+            if (!streamName) {
+                alert('กรุณาใส่ชื่อ Stream');
+                return;
+            }
+
+            takeSnapshot();
+            snapshotInterval = setInterval(takeSnapshot, 3000);
+            
+            document.getElementById('snapshot-status').textContent = 'ถ่ายภาพอัตโนมัติทุก 3 วินาที';
+        }
+
+        function stopAutoSnapshot() {
+            if (snapshotInterval) {
+                clearInterval(snapshotInterval);
+                snapshotInterval = null;
+            }
+            
+            document.getElementById('snapshot-status').className = 'status disconnected';
+            document.getElementById('snapshot-status').textContent = 'หยุดถ่ายภาพอัตโนมัติแล้ว';
+        }
+
+        // HLS Functions
+        function startHLS() {
+            const streamName = document.getElementById('hls-stream-name').value.trim();
+            const status = document.getElementById('hls-status');
+            
+            status.className = 'status disconnected';
+            status.textContent = 'HLS ต้องการ FFmpeg เพื่อแปลง RTSP';
+            
+            alert('HLS ต้องการการตั้งค่าเพิ่มเติม\\nใช้ FFmpeg เพื่อแปลง RTSP เป็น HLS segments');
+        }
+
+        function stopHLS() {
+            const video = document.getElementById('hls-video');
+            const status = document.getElementById('hls-status');
+            
+            video.pause();
+            video.src = '';
+            
+            status.className = 'status disconnected';
+            status.textContent = 'หยุดแล้ว';
+        }
+
+        // WebRTC Functions
+        function openWebRTC() {
+            window.open('http://localhost:3000', '_blank');
+            
+            const status = document.getElementById('webrtc-status');
+            status.className = 'status loading';
+            status.textContent = 'เปิด WebRTC Server ในหน้าต่างใหม่';
+        }
+
+        async function testLocalCamera() {
+            const video = document.getElementById('webrtc-video');
+            const status = document.getElementById('webrtc-status');
+            
+            try {
+                status.className = 'status loading';
+                status.textContent = 'กำลังขออนุญาตใช้กล้อง...';
+                
+                webrtcStream = await navigator.mediaDevices.getUserMedia({
+                    video: { width: 640, height: 480 },
+                    audio: true
+                });
+                
+                video.srcObject = webrtcStream;
+                video.muted = false;
+                
+                status.className = 'status connected';
+                status.textContent = 'เชื่อมต่อกล้องเครื่องแล้ว';
+                
+            } catch (error) {
+                console.error('Camera Error:', error);
+                status.className = 'status disconnected';
+                
+                if (error.name === 'NotAllowedError') {
+                    status.textContent = 'ไม่ได้รับอนุญาตใช้กล้อง';
+                } else if (error.name === 'NotFoundError') {
+                    status.textContent = 'ไม่พบกล้อง';
+                } else {
+                    status.textContent = 'เกิดข้อผิดพลาด: ' + error.message;
+                }
+            }
+        }
+
+        function stopWebRTC() {
+            const video = document.getElementById('webrtc-video');
+            const status = document.getElementById('webrtc-status');
+            
+            if (webrtcStream) {
+                webrtcStream.getTracks().forEach(track => track.stop());
+                webrtcStream = null;
+            }
+            
+            video.srcObject = null;
+            status.className = 'status disconnected';
+            status.textContent = 'หยุดแล้ว';
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🎯 Streaming Methods Guide Loaded');
+        });
+    </script>
+</body>
+</html>
